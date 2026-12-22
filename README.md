@@ -1,54 +1,45 @@
-# UiPath Module 5: Config, Credentials & Email Notification
+<div align="center">
 
-## Main Idea
-Build a reusable, hardcoded-free UiPath automation that loads runtime settings from `Config.xlsx`, retrieves credentials securely from Windows Credential Manager, validates mandatory keys using `Try Catch` and `Throw`, and generates dynamic email notifications using template placeholders.
+# 🤖 UiPath Module 5: Config, Credentials & Email Notification
 
-## Project Overview
+<p>
+  <strong>A reusable, configuration-driven RPA workflow built with UiPath Studio</strong><br/>
+  Zero hardcoded values • Secure credential handling • Strict validation • Dynamic email templating
+</p>
 
-- **Workflow File:** `Main.xaml`
-- **Config File:** `data/Config.xlsx.xlsx` (`Settings` sheet)
-- **Packages Used:**
-  - `UiPath.System.Activities`
-  - `UiPath.Excel.Activities`
-  - `UiPath.Credentials.Activities`
+![UiPath Studio](https://img.shields.io/badge/UiPath-Studio-FA4616?style=for-the-badge&logo=uipath&logoColor=white)
+![VB.NET](https://img.shields.io/badge/Language-VB.NET-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
+![Status](https://img.shields.io/badge/Status-Completed-2EA44F?style=for-the-badge)
+![Module](https://img.shields.io/badge/RPA%20Training-Module%205-0969DA?style=for-the-badge)
 
-## Key Features Implemented
+</div>
 
-1. **External Configuration (`Config.xlsx`):**
-   - Reads the `Settings` sheet into a `DataTable` (`dtConfig`) using `Read Range Workbook`.
-   - Converts key-value pairs into a `Dictionary(Of String, Object)` (`dictConfig`) for modular, hardcoded-free execution.
-2. **Mandatory Key Validation & Error Handling:**
-   - Validates mandatory keys (`EmailTo`, etc.) and throws a `System.Exception` if a required value is missing.
-   - Wrapped notification execution inside `Try Catch` with a `Finally` completion log.
-3. **Secure Credential Retrieval:**
-   - Uses `Get Secure Credentials` (`UiPath.Credentials.Activities`) to fetch credentials securely from Windows Credential Manager (`Module5_SMTP_Cred`).
-4. **Email Notification Simulation:**
-   - Replaces template placeholders (`{RUN_ID}`, `{TOTAL}`, `{SUCCESS}`, `{FAILED}`) dynamically in `strSubject` and `strBody`.
-   - Uses a dummy email (`akansha.test@example.com`) and displays the formatted email using `Message Box` and `Log Message`.
+---
 
-## Configuration Structure (`Settings` Sheet)
+## 💡 Main Idea
 
-| Name | Value |
-| :--- | :--- |
-| `RunId` | `RUN_2026_01` |
-| `EmailTo` | `akansha.test@example.com` |
-| `CredentialName` | `Module5_SMTP_Cred` |
-| `EmailSubjectTemplate` | `RPA Run {RUN_ID} - Summary Report` |
-| `EmailBodyTemplate` | `Run {RUN_ID} completed. Total: {TOTAL}, Success: {SUCCESS}, Failed: {FAILED}.` |
+In real-world RPA projects, hardcoding emails, run IDs, or passwords inside a workflow makes automation insecure and difficult to maintain.
 
-## Test Cases & Execution Evidence
+This project demonstrates a **modular, production-style pattern** where:
+- ⚙️ **External Config:** All runtime settings are loaded dynamically from `Config.xlsx`.
+- 🔐 **Secure Credentials:** Sensitive credentials are retrieved from **Windows Credential Manager** instead of plain text.
+- 🛡️ **Fail-Fast Validation:** Mandatory configuration keys are validated using **`Try Catch` & `Throw`**.
+- 📧 **Dynamic Email Simulation:** Template placeholders (`{RUN_ID}`, `{TOTAL}`, `{SUCCESS}`, `{FAILED}`) are replaced at runtime to build clean notification messages.
 
-### Case 1: Positive Test (Valid Config & Email Simulation)
-- All mandatory config keys are present.
-- `Config` validated successfully, placeholders replaced, and formatted email displayed via `Message Box`.
+---
 
-![Case 1 - Success Config & Email Simulation](Screenshot/case1_success_config.png.png)
+## 🔄 Workflow Architecture
 
-### Case 2: Negative Test (Missing Mandatory Key)
-- `EmailTo` value left blank in `Config.xlsx`.
-- Workflow triggers `Throw` with `System.Exception`: `Mandatory config key missing: EmailTo`.
-
-![Case 2 - Missing Mandatory Key Error](Screenshot/case2_missing_key.png.png)
-
-## Author
-**Akansha Pandey** ([@Aap2605](https://github.com/Aap2605))
+```mermaid
+flowchart TD
+    A[Start Workflow] --> B[Read Config.xlsx - Settings Sheet]
+    B --> C[Load Key-Value Pairs into dictConfig]
+    C --> D{Mandatory Keys Present?}
+    D -- No --> E[Throw System.Exception<br/>'Mandatory config key missing: EmailTo']
+    D -- Yes --> F[Get Secure Credentials<br/>Module5_SMTP_Cred]
+    F --> G[Replace Template Placeholders<br/>RUN_ID, TOTAL, SUCCESS, FAILED]
+    G --> H[Try Catch Block]
+    H --> I[Try: Message Box + Info Log]
+    H --> J[Catch: Log Warning with Exception]
+    I --> K[Finally: Log Workflow Completion]
+    J --> K
